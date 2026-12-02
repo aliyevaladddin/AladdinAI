@@ -4,6 +4,43 @@ All notable changes to AladdinAI will be documented in this file. This changelog
 
 ## [Unreleased]
 
+### Dependencies
+
+- Bump sqlalchemy from 2.1.8 to 2.1.9 in /backend (#1249) ([023475a](https://github.com/aliyevaladddin/AladdinAI/commit/023475aafaa355d30d2700c1d44372ce31999d25))
+
+- Bump nvidia-riva-client from 2.27.0 to 2.28.0 in /backend (#1250) ([0f9a92b](https://github.com/aliyevaladddin/AladdinAI/commit/0f9a92b7ee9faef27fcaadf564b353063c342669))
+
+- Bump fastapi from 0.162.1 to 0.165.0 in /backend (#1251) ([5c8026a](https://github.com/aliyevaladddin/AladdinAI/commit/5c8026aa415e2e7b75a2119cfc1954f7588958b2))
+
+- Bump lucide-react from 1.72.0 to 1.75.0 in /frontend (#1259) ([df08ae6](https://github.com/aliyevaladddin/AladdinAI/commit/df08ae67bf51ac6f0ccd5756150d7409c3fc6ea9))
+
+- Bump recharts from 3.10.1 to 3.11.0 in /frontend (#1258) ([7b5851d](https://github.com/aliyevaladddin/AladdinAI/commit/7b5851d78bc34758b5256ae4676df76590da6bb7))
+
+- Bump pydantic from 2.14.2 to 2.14.3 in /backend (#1252) ([570b3db](https://github.com/aliyevaladddin/AladdinAI/commit/570b3dbaccfc7cbf6b09b74742aa22edaf83d11f))
+
+- Bump pydantic-settings from 2.16.2 to 2.16.3 in /backend (#1253) ([3cac221](https://github.com/aliyevaladddin/AladdinAI/commit/3cac221a672265e6e20d04dff57775c2cc798106))
+
+- Bump the security-patches group across 1 directory with 4 updates (#1273) ([cf81827](https://github.com/aliyevaladddin/AladdinAI/commit/cf8182730f5e5483b7bb1a6149fb3d95d38faecc))
+
+- Bump sanity from 6.23.0 to 6.25.0 in /frontend (#1257) ([ae39346](https://github.com/aliyevaladddin/AladdinAI/commit/ae39346d5d3f59f33884443f1bca50b334fa8e2a))
+
+- Bump @sanity/vision from 6.23.0 to 6.25.0 in /frontend (#1255) ([7da9913](https://github.com/aliyevaladddin/AladdinAI/commit/7da991376a3b2f0adaabc1e722a562122f1b558d))
+
+- Bump cross-spawn from 7.0.6 to 7.1.2 in /frontend (#1277) ([f67f0e6](https://github.com/aliyevaladddin/AladdinAI/commit/f67f0e685e880940c4e5e0009bf6aab2a915d65d))
+
+- Bump ws from 8.21.3 to 8.23.1 in /backend/whatsapp_bridge (#1279) ([d505b80](https://github.com/aliyevaladddin/AladdinAI/commit/d505b80ba3b28451b947de0efdf78385397dc439))
+
+- Update certifi requirement in /backend (#1267) ([c53ab38](https://github.com/aliyevaladddin/AladdinAI/commit/c53ab389fb38546721174587d18479cfb8c43be7))
+
+- Bump python-multipart from 0.0.33 to 0.0.34 in /backend (#1268) ([e5c2453](https://github.com/aliyevaladddin/AladdinAI/commit/e5c2453e4d8cec281697d0de20df9760e7e57347))
+
+
+### Maintenance
+
+- Bump eslint from 10.14.0 to 10.15.0 in /frontend (#1256) ([f7eb460](https://github.com/aliyevaladddin/AladdinAI/commit/f7eb460cf38bfd6fe07a52ed4d9aded4ed6aed3d))
+
+## [v2.3.2] - 2026-11-19
+
 ### Bug Fixes
 
 - Stop writing SSH private keys to disk (#1230) ([31781d1](https://github.com/aliyevaladddin/AladdinAI/commit/31781d12e15f3b9cb2ee739a084a47a52cfd5b9f))
@@ -36,6 +73,10 @@ All notable changes to AladdinAI will be documented in this file. This changelog
 - Bump version to 2.3.1 across cli, frontend, and docs (#1236) ([23ba449](https://github.com/aliyevaladddin/AladdinAI/commit/23ba449cbef72bd9168f2d0fc27ab3be15ac9480))
 
 - Update changelog [skip ci] (#1243) ([b64c11f](https://github.com/aliyevaladddin/AladdinAI/commit/b64c11fda3129b4362b55d28e288ef1559ee71cd))
+
+- Update changelog [skip ci] (#1245) ([40a60d7](https://github.com/aliyevaladddin/AladdinAI/commit/40a60d73f8e586ef471028a688b52fa267cb1512))
+
+- Bump version to 2.3.2 across cli, frontend, and docs (#1246) ([8882959](https://github.com/aliyevaladddin/AladdinAI/commit/8882959fb17af1ea3981f0827d59a6df07a61003))
 
 ## [v2.3.1] - 2026-11-12
 
