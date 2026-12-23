@@ -5,17 +5,16 @@
 # ── GET /api/sql/schema ─────────────────────────────────────────────────────
 
 def test_get_schema_returns_valid_shape(client, auth_headers):
-    """Schema endpoint returns a valid structure (may fail on SQLite)."""
+    """Schema endpoint returns a valid structure on both Postgres and SQLite."""
     r = client.get("/api/sql/schema", headers=auth_headers)
-    # On Postgres: 200 with tables list
-    # On SQLite: 500 because information_schema doesn't exist
-    if r.status_code == 200:
-        data = r.json()
-        assert "tables" in data
-        assert isinstance(data["tables"], list)
-    else:
-        # SQLite — information_schema not available
-        assert r.status_code == 500
+    assert r.status_code == 200
+    data = r.json()
+    assert "tables" in data
+    assert isinstance(data["tables"], list)
+    # The test DB has at least the users table.
+    users = next((t for t in data["tables"] if t["table_name"] == "users"), None)
+    assert users is not None
+    assert any(c["column_name"] == "email" for c in users["columns"])
 
 
 def test_get_schema_requires_auth(client):
