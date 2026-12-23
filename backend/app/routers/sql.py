@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.database import get_db
+from app.database import IS_SQLITE, get_db
 from app.models.user import User
 from app.security import get_current_user
 from app.tools.sql import validate_sql_query
@@ -56,35 +56,65 @@ async def get_schema(
     Get database schema: all tables with their columns and types.
     """
     try:
-        # Query information_schema for all tables and columns
-        query = text("""
-            SELECT
-                c.table_name,
-                c.column_name,
-                c.data_type,
-                c.is_nullable,
-                c.column_default
-            FROM information_schema.columns c
-            WHERE c.table_schema = 'public'
-            ORDER BY c.table_name, c.ordinal_position
-        """)
+        tables_dict: dict[str, list[dict]] = {}
 
-        result = await db.execute(query)
-        rows = result.fetchall()
+        # Detect the dialect from the actual session engine: tests override
+        # get_db with a separate SQLite engine while settings.database_url may
+        # point at Postgres (and vice versa).
+        is_sqlite = db.bind.dialect.name == "sqlite" if db.bind else IS_SQLITE
 
-        # Group by table
-        tables_dict = {}
-        for row in rows:
-            table_name = row[0]
-            if table_name not in tables_dict:
-                tables_dict[table_name] = []
+        if is_sqlite:
+            # SQLite has no information_schema. Read table names from
+            # sqlite_master, then PRAGMA table_info for each table's columns.
+            table_rows = await db.execute(text("""
+                SELECT name
+                FROM sqlite_master
+                WHERE type = 'table' AND name NOT LIKE 'sqlite_%'
+                ORDER BY name
+            """))
+            for (table_name,) in table_rows.fetchall():
+                info = await db.execute(
+                    text(f'PRAGMA table_info("{table_name.replace(chr(34), chr(34) * 2)}")')
+                )
+                # PRAGMA columns: cid, name, type, notnull, dflt_value, pk
+                tables_dict[table_name] = [
+                    {
+                        "column_name": row[1],
+                        "data_type": row[2],
+                        "nullable": not bool(row[3]),
+                        "default": row[4],
+                    }
+                    for row in info.fetchall()
+                ]
+        else:
+            # Query information_schema for all tables and columns (Postgres)
+            query = text("""
+                SELECT
+                    c.table_name,
+                    c.column_name,
+                    c.data_type,
+                    c.is_nullable,
+                    c.column_default
+                FROM information_schema.columns c
+                WHERE c.table_schema = 'public'
+                ORDER BY c.table_name, c.ordinal_position
+            """)
 
-            tables_dict[table_name].append({
-                "column_name": row[1],
-                "data_type": row[2],
-                "nullable": row[3] == "YES",
-                "default": row[4],
-            })
+            result = await db.execute(query)
+            rows = result.fetchall()
+
+            # Group by table
+            for row in rows:
+                table_name = row[0]
+                if table_name not in tables_dict:
+                    tables_dict[table_name] = []
+
+                tables_dict[table_name].append({
+                    "column_name": row[1],
+                    "data_type": row[2],
+                    "nullable": row[3] == "YES",
+                    "default": row[4],
+                })
 
         tables = [
             TableSchema(table_name=name, columns=cols)
