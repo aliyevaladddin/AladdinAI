@@ -75,6 +75,8 @@ All notable changes to AladdinAI will be documented in this file. This changelog
 
 - Bump next from 16.4.6 to 16.5.3 in /frontend (#1332) ([f0aaaed](https://github.com/aliyevaladddin/AladdinAI/commit/f0aaaed2db7400e0de4ddceb289877affb222714))
 
+- Bump fastapi from 0.165.0 to 0.166.0 in /backend (#1325) ([a9a2751](https://github.com/aliyevaladddin/AladdinAI/commit/a9a2751e9fb8577ae34ee13f180ae8f2c45b4b58))
+
 
 ### Maintenance
 
@@ -89,6 +91,8 @@ All notable changes to AladdinAI will be documented in this file. This changelog
 - Bump concurrently from 10.0.7 to 10.1.0 in /frontend (#1297) ([2269426](https://github.com/aliyevaladddin/AladdinAI/commit/2269426675224f89877704d068c91dcb614fa03c))
 
 - Bump @testing-library/jest-dom in /frontend (#1298) ([7ca2378](https://github.com/aliyevaladddin/AladdinAI/commit/7ca237806c61f800d697bb5b1a915fcb2bf65758))
+
+- Update changelog [skip ci] (#1342) ([ade0cec](https://github.com/aliyevaladddin/AladdinAI/commit/ade0cec5e02c646cf252a0fbfb0979bfd6eac2c1))
 
 ## [v2.3.2] - 2026-11-19
 
