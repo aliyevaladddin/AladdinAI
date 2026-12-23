@@ -93,6 +93,10 @@ All notable changes to AladdinAI will be documented in this file. This changelog
 
 - Bump @sanity/vision from 6.26.0 to 7.1.0 in /frontend (#1331) ([4531f31](https://github.com/aliyevaladddin/AladdinAI/commit/4531f31e5e3d112b2838e2016da10fb44d7d0e32))
 
+- Bump sanity from 6.26.0 to 7.1.0 in /frontend (#1333) ([f8e00fb](https://github.com/aliyevaladddin/AladdinAI/commit/f8e00fbe77c86838bb2befb3df34cf3b86a229f9))
+
+- Bump axios from 1.20.0 to 1.23.0 in /frontend (#1352) ([37184b1](https://github.com/aliyevaladddin/AladdinAI/commit/37184b1e7faccc78182be6dc8c727f0f90c17009))
+
 
 ### Maintenance
 
@@ -111,6 +115,8 @@ All notable changes to AladdinAI will be documented in this file. This changelog
 - Update changelog [skip ci] (#1342) ([ade0cec](https://github.com/aliyevaladddin/AladdinAI/commit/ade0cec5e02c646cf252a0fbfb0979bfd6eac2c1))
 
 - Bump eslint-config-next in /frontend (#1329) ([9293371](https://github.com/aliyevaladddin/AladdinAI/commit/9293371e7b6c5ef18af2d7048abebcfcc37db602))
+
+- Update changelog [skip ci] (#1349) ([8a868fe](https://github.com/aliyevaladddin/AladdinAI/commit/8a868feb413018f6be4d7cd202984aa2714abc6c))
 
 ## [v2.3.2] - 2026-11-19
 
