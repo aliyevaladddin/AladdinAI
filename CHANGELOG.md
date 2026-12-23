@@ -75,6 +75,24 @@ All notable changes to AladdinAI will be documented in this file. This changelog
 
 - Bump next from 16.4.6 to 16.5.3 in /frontend (#1332) ([f0aaaed](https://github.com/aliyevaladddin/AladdinAI/commit/f0aaaed2db7400e0de4ddceb289877affb222714))
 
+- Bump fastapi from 0.165.0 to 0.166.0 in /backend (#1325) ([a9a2751](https://github.com/aliyevaladddin/AladdinAI/commit/a9a2751e9fb8577ae34ee13f180ae8f2c45b4b58))
+
+- Bump pandas from 3.1.1 to 3.1.2 in /backend (#1324) ([d144fc3](https://github.com/aliyevaladddin/AladdinAI/commit/d144fc3bacf475d7867fc362ff6c1748a27d09f0))
+
+- Bump asyncssh from 2.24.1 to 2.24.2 in /backend (#1322) ([f78773f](https://github.com/aliyevaladddin/AladdinAI/commit/f78773fe15bc9657c34cb0b1703264250ac8ddad))
+
+- Bump pydantic from 2.14.3 to 2.14.4 in /backend (#1321) ([c0c8025](https://github.com/aliyevaladddin/AladdinAI/commit/c0c80252af404d6f3460622cb85dab54999878a7))
+
+- Bump axios from 1.21.1 to 1.22.0 in /cli (#1320) ([3cbc956](https://github.com/aliyevaladddin/AladdinAI/commit/3cbc956fdd5f570fd0a6fdb9f98932a904800d5e))
+
+- Bump sql-formatter from 15.9.0 to 15.10.0 in /frontend (#1330) ([a37cc9f](https://github.com/aliyevaladddin/AladdinAI/commit/a37cc9f34fa4f043e45f19c46d51c061e66436f0))
+
+- Bump shadcn from 4.23.0 to 4.24.1 in /frontend (#1327) ([55f1c23](https://github.com/aliyevaladddin/AladdinAI/commit/55f1c239a505d99ce07ac2d24052c0dbdff5e2d2))
+
+- Bump framer-motion from 14.14.0 to 15.0.2 in /frontend (#1328) ([4a54397](https://github.com/aliyevaladddin/AladdinAI/commit/4a5439715588296dde2fd712d3b24d9f08f4ee3c))
+
+- Bump @sanity/vision from 6.26.0 to 7.1.0 in /frontend (#1331) ([4531f31](https://github.com/aliyevaladddin/AladdinAI/commit/4531f31e5e3d112b2838e2016da10fb44d7d0e32))
+
 
 ### Maintenance
 
@@ -89,6 +107,10 @@ All notable changes to AladdinAI will be documented in this file. This changelog
 - Bump concurrently from 10.0.7 to 10.1.0 in /frontend (#1297) ([2269426](https://github.com/aliyevaladddin/AladdinAI/commit/2269426675224f89877704d068c91dcb614fa03c))
 
 - Bump @testing-library/jest-dom in /frontend (#1298) ([7ca2378](https://github.com/aliyevaladddin/AladdinAI/commit/7ca237806c61f800d697bb5b1a915fcb2bf65758))
+
+- Update changelog [skip ci] (#1342) ([ade0cec](https://github.com/aliyevaladddin/AladdinAI/commit/ade0cec5e02c646cf252a0fbfb0979bfd6eac2c1))
+
+- Bump eslint-config-next in /frontend (#1329) ([9293371](https://github.com/aliyevaladddin/AladdinAI/commit/9293371e7b6c5ef18af2d7048abebcfcc37db602))
 
 ## [v2.3.2] - 2026-11-19
 
