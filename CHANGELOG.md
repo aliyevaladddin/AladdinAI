@@ -99,6 +99,8 @@ All notable changes to AladdinAI will be documented in this file. This changelog
 
 - Bump nvidia-riva-client from 2.28.0 to 2.29.0 in /backend (#1351) ([b56d39a](https://github.com/aliyevaladddin/AladdinAI/commit/b56d39a8bb1e2dc652dd3410b8946ebb122c0a44))
 
+- Bump es-toolkit from 1.52.0 to 1.54.0 in /cli (#1355) ([83237bb](https://github.com/aliyevaladddin/AladdinAI/commit/83237bbde43ab2f41dba7a543487db732087ebed))
+
 
 ### Maintenance
 
@@ -119,6 +121,8 @@ All notable changes to AladdinAI will be documented in this file. This changelog
 - Bump eslint-config-next in /frontend (#1329) ([9293371](https://github.com/aliyevaladddin/AladdinAI/commit/9293371e7b6c5ef18af2d7048abebcfcc37db602))
 
 - Update changelog [skip ci] (#1349) ([8a868fe](https://github.com/aliyevaladddin/AladdinAI/commit/8a868feb413018f6be4d7cd202984aa2714abc6c))
+
+- Update changelog [skip ci] (#1354) ([a9ae37d](https://github.com/aliyevaladddin/AladdinAI/commit/a9ae37d06af08f0bb3f1e73f1f5739d14baa8b36))
 
 ## [v2.3.2] - 2026-11-19
 
