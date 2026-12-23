@@ -134,6 +134,7 @@ backend/whatsapp_bridge/node_modules/
 root/*
 Screenshot*.png
 image*.png
+image_work
 # Sanity local dev
 frontend/.sanity/*
 frontend/sanity/
