@@ -83,7 +83,7 @@
     "recharts": "^3.11.3",
     "remark-gfm": "^4.0.0",
     "sanity": "^6.26.0",
-    "shadcn": "^4.22.1",
+    "shadcn": "^4.24.1",
     "sonner": "^2.0.8",
     "sql-formatter": "^15.10.0",
     "styled-components": "^6.7.0",
