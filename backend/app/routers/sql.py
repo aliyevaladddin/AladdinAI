@@ -58,7 +58,12 @@ async def get_schema(
     try:
         tables_dict: dict[str, list[dict]] = {}
 
-        if IS_SQLITE:
+        # Detect the dialect from the actual session engine: tests override
+        # get_db with a separate SQLite engine while settings.database_url may
+        # point at Postgres (and vice versa).
+        is_sqlite = db.bind.dialect.name == "sqlite" if db.bind else IS_SQLITE
+
+        if is_sqlite:
             # SQLite has no information_schema. Read table names from
             # sqlite_master, then PRAGMA table_info for each table's columns.
             table_rows = await db.execute(text("""
