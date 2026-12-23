@@ -11,7 +11,7 @@ bcrypt==5.1.0
 httpx==0.29.0
 python-multipart==0.0.34
 aiosqlite==0.22.1
-asyncssh==2.24.1
+asyncssh==2.24.2
 motor==3.7.1
 certifi>=2026.11.20
 apscheduler==3.11.3
