@@ -119,7 +119,7 @@
     "monaco-editor": "^0.58.0",
     "normalize-path": "^3.0.0",
     "tailwindcss": "^4",
-    "typescript": "^6",
+    "typescript": "^7",
     "wait-on": "^9.5.1"
   },
   "overrides": {
