@@ -3,8 +3,8 @@
 
 Used when embeddings are disabled: no provider call, no vector search. It
 tokenizes text and scores documents by how many query words they contain,
-with light prefix matching so Russian/English word forms ("склад" vs
-"склада") still match. This is not semantic search — true synonyms need
+with light prefix matching so different word forms ("warehouse" vs
+"warehouses") still match. This is not semantic search — true synonyms need
 embeddings.
 """
 from __future__ import annotations
@@ -13,28 +13,11 @@ import math
 import re
 from collections import Counter
 
-_TOKEN_RE = re.compile(r"[0-9a-zA-Zа-яА-ЯёЁ]+")
+# Latin + Cyrillic Unicode range written as escapes to keep source ASCII-only.
+_TOKEN_RE = re.compile(r"[0-9a-zA-Z\u0400-\u04FF]+")
 
-# Very small stopword list: words that carry no topic (ru + en).
+# Very small stopword list: words that carry no topic.
 _STOPWORDS = {
-    # ru
-    "и", "в", "во", "не", "что", "он", "на", "я", "с", "со", "как", "а", "то",
-    "все", "она", "так", "его", "но", "да", "ты", "к", "у", "же", "вы", "за",
-    "бы", "по", "только", "ее", "мне", "было", "вот", "от", "меня", "еще",
-    "нет", "о", "из", "ему", "теперь", "когда", "даже", "ну", "вдруг", "ли",
-    "если", "уже", "или", "ни", "быть", "был", "него", "до", "вас", "нибудь",
-    "опять", "уж", "вам", "ведь", "там", "потом", "себя", "ничего", "ей",
-    "может", "они", "тут", "где", "есть", "надо", "ней", "для", "мы", "тебя",
-    "их", "чем", "была", "сам", "чтоб", "без", "будто", "чего", "раз", "тоже",
-    "себе", "под", "будет", "ж", "тогда", "кто", "этот", "того", "потому",
-    "этого", "какой", "совсем", "ним", "здесь", "этом", "один", "почти",
-    "мой", "тем", "чтобы", "нее", "сейчас", "были", "куда", "зачем", "всех",
-    "никогда", "можно", "при", "наконец", "два", "об", "другой", "хоть",
-    "после", "над", "больше", "тот", "через", "эти", "нас", "про", "всего",
-    "них", "какая", "много", "разве", "три", "эту", "моя", "впрочем", "хорошо",
-    "свою", "этой", "перед", "иногда", "лучше", "чуть", "том", "нельзя",
-    "такой", "им", "более", "всегда", "конечно", "всю", "между", "это", "эта",
-    # en
     "the", "a", "an", "and", "or", "but", "if", "then", "so", "of", "to",
     "in", "on", "at", "for", "from", "by", "with", "as", "is", "are", "was",
     "were", "be", "been", "being", "it", "its", "this", "that", "these",
@@ -49,19 +32,13 @@ _STOPWORDS = {
 # Tiny synonym map: different words for the same concept map to one token.
 # This gives a little "meaning" without embeddings.
 _SYNONYMS = {
-    "зовут": "имя", "зовет": "имя", "зовёт": "имя", "звать": "имя",
-    "имени": "имя", "именем": "имя", "имена": "имя", "называют": "имя",
-    "называется": "имя", "называться": "имя", "назвали": "имя",
-    "name": "имя", "names": "имя", "named": "имя", "called": "имя",
-    "пользователь": "пользователь", "пользователи": "пользователь",
-    "user": "пользователь", "users": "пользователь",
-    "почта": "email", "почту": "email", "mail": "email",
-    "e-mail": "email", "электронка": "email",
+    "names": "name", "named": "name", "called": "name", "calling": "name",
+    "users": "user", "mail": "email", "e-mail": "email", "emails": "email",
 }
 
 
 def _normalize_token(tok: str) -> str:
-    tok = tok.lower().replace("ё", "е")
+    tok = tok.lower()
     return _SYNONYMS.get(tok, tok)
 
 
@@ -79,7 +56,7 @@ def tokenize(text: str) -> list[str]:
 def _tokens_match(a: str, b: str) -> bool:
     if a == b:
         return True
-    # Prefix match for word forms: "склад" / "склада", "login" / "logins".
+    # Prefix match for word forms: "warehouse" / "warehouses", "login" / "logins".
     if len(a) >= 4 and len(b) >= 4 and (a.startswith(b) or b.startswith(a)):
         return True
     return False

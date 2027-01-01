@@ -3,7 +3,7 @@
 
 No LLM and no embedding provider are used. A message is answered from Atlas
 memory via the L1 xxh3 exact-match path (`tiny_chat.answer`). To teach a new
-answer from the chat, write `запомни: вопрос => ответ` (or `/teach вопрос | ответ`).
+answer from the chat, write `remember: question => answer` (or `/teach question | answer`).
 """
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ from app.services import tiny_chat
 
 router = APIRouter(prefix="/xxh3-chat", tags=["xxh3-chat"])
 
-_TEACH_PREFIXES = ("/teach ", "запомни:", "запомни ", "выучи:", "выучи ")
+_TEACH_PREFIXES = ("/teach ", "remember:", "remember ", "learn:", "learn ")
 _TEACH_SEPARATORS = ("=>", "->", "|")
 
 
@@ -67,7 +67,7 @@ async def send_message(
             db, user_id=user.id, question=question, answer=answer
         )
         return MessageOut(
-            reply=f"Запомнил: «{question}» → «{answer}»",
+            reply=f"Remembered: \"{question}\" -> \"{answer}\"",
             source="taught",
             score=1.0,
             taught=True,

@@ -19,21 +19,25 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.services import chat_learning, memory
 
 TINY_CHAT_TAG = "tiny-chat"
-DEFAULT_FALLBACK = "Я пока не знаю ответа на это. Добавьте факт в память, и я запомню."
+DEFAULT_FALLBACK = "I do not know the answer yet. Add a fact to memory and I will remember it."
 # Minimum similarity to treat a vector-search hit as an answer. Below this the
 # result is usually an unrelated fact from another embedding model.
 MIN_MATCH_SCORE = 0.7
 
 
 def _format_fact(question: str, answer: str) -> str:
-    return f"Вопрос: {question.strip()}\nОтвет: {answer.strip()}"
+    return f"Question: {question.strip()}\nAnswer: {answer.strip()}"
 
 
 def _reply_from_fact(fact: str) -> str:
     """Return the answer part of a taught fact, or the fact text itself."""
-    marker = "Ответ:"
+    marker = "Answer:"
     if marker in fact:
         return fact.split(marker, 1)[1].strip()
+    # Legacy Q&A facts use a two-line "label: question / label: answer" layout.
+    lines = [line for line in fact.strip().splitlines() if line.strip()]
+    if len(lines) >= 2 and ":" in lines[-1]:
+        return lines[-1].split(":", 1)[1].strip()
     return fact.strip()
 
 

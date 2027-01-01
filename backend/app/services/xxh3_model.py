@@ -120,7 +120,7 @@ def _encode_text(text: str | bytes) -> bytes:
 def _normalize_l1_text(text: str | bytes) -> bytes:
     """Canonical form for L1 hashing: lowercase and collapsed whitespace.
 
-    Makes "Привет, мир" and "привет, мир  " produce the same fact_xxh3 key.
+    Makes "Hello, WORLD" and "hello, world  " produce the same fact_xxh3 key.
     """
     s = text.decode("utf-8", "replace") if isinstance(text, bytes) else text
     return " ".join(s.split()).lower().encode("utf-8")

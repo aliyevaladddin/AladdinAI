@@ -84,7 +84,7 @@ export default function ModelChatPage() {
 
       <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-3 text-[11px] text-[var(--color-fg-subtle)] mb-3">
         To teach a new answer, write:{" "}
-        <code className="font-mono text-[var(--color-fg-muted)]">запомни: вопрос =&gt; ответ</code>.
+        <code className="font-mono text-[var(--color-fg-muted)]">remember: question =&gt; answer</code>.
         Exact questions are matched by the L1 hash; rewording needs embeddings.
       </div>
 
@@ -137,7 +137,7 @@ export default function ModelChatPage() {
             }
           }}
           rows={1}
-          placeholder="Ask something, or teach: запомни: вопрос => ответ"
+          placeholder="Ask something, or teach: remember: question => answer"
           className="input flex-1 min-h-[42px] max-h-[160px] resize-none"
         />
         <Button type="submit" disabled={sending || !input.trim()} size="sm" className="h-[42px]">
