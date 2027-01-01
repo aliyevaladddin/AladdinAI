@@ -27,7 +27,7 @@ An Architecture Decision Record (ADR) captures an important architectural decisi
 | [0011](0011-multi-agent-swarm-and-tools.md) | Multi-Agent Swarm Orchestration & Autonomous Tools Architecture | ✅ Accepted | 2026-07-20 |
 | [0012](0012-pluggable-image-gen-backends.md) | Pluggable Image Generation Backends (NIM FLUX sunset → DashScope) | ✅ Accepted | 2026-08-16 |
 | [0013](0013-file-workspace-append-only-agent-safety.md) | File Workspace — Append-Only Versions & Agent Actions Under Human Membership | ✅ Accepted | 2026-08-25 |
-| [0015](0015-xxh3-model-native-core.md) | Нативное C11-ядро xxh3_model: предиктор, корректор, голосовой отпечаток и L1-поиск памяти | ✅ Accepted | 2027-01-01 |
+| [0015](0015-xxh3-model-native-core.md) | Native C11-core xxh3_model: predictor, corrector, voice fingerprint and L1 memory search | ✅ Accepted | 2027-01-01 |
 
 ## Status Definitions
 
