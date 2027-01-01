@@ -145,6 +145,7 @@
     "hono": "^4.13.26",
     "postcss-selector-parser": "^7.1.8",
     "tar": "^8.1.4",
+    "node-gyp": "^13.2.0",
     "es-toolkit": "^1.53.1",
     "@isaacs/nonrecursive-glob-match": "^1.1.11",
     "glob@13.0.6": "14.0.6",
