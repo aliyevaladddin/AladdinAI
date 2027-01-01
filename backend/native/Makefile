@@ -12,7 +12,13 @@ WRT_SRCS = wrt/wrt_engine.c wrt/wrt_engine.h wrt/wrt_internal.h \
 
 TARGETS = aladdin-term aladdin-grep aladdin-log-stream wrt-engine wrt-validate
 
-all: $(TARGETS)
+all: $(TARGETS) xxh3-model
+
+xxh3-model:
+	$(MAKE) -C xxh3_model all
+
+model:
+	$(MAKE) -C xxh3_model model
 
 aladdin-term: aladdin_term.c aladdin_term.h
 	$(CC) $(CFLAGS) aladdin_term.c -o aladdin-term $(LDFLAGS)
@@ -37,5 +43,6 @@ test:
 clean:
 	rm -f $(TARGETS) *.o
 	$(MAKE) -C wrt clean
+	$(MAKE) -C xxh3_model clean
 
-.PHONY: all clean test wrt-engine wrt-validate
+.PHONY: all clean test wrt-engine wrt-validate xxh3-model model

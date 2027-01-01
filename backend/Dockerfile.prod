@@ -19,7 +19,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 WORKDIR /native
 COPY native/ .
-RUN make all
+RUN make all && make model
 
 # ── Stage 2: Python runtime ─────────────────────────────────────────────────
 FROM python:3.12-slim
@@ -53,6 +53,8 @@ COPY --from=native-builder /native/wrt-engine          native/wrt-engine
 COPY --from=native-builder /native/wrt-validate        native/wrt-validate
 COPY --from=native-builder /native/wrt-engine          native/wrt/wrt-engine
 COPY --from=native-builder /native/wrt-validate        native/wrt/wrt-validate
+COPY --from=native-builder /native/xxh3_model/libxxh3_model.so native/xxh3_model/libxxh3_model.so
+COPY --from=native-builder /native/xxh3_model/model.bin         native/xxh3_model/model.bin
 RUN chmod +x native/aladdin-term native/aladdin-grep native/aladdin-log-stream native/wrt-engine native/wrt-validate native/wrt/wrt-engine native/wrt/wrt-validate
 
 # Migrations + launch

@@ -11,20 +11,22 @@ import { RouterSettings } from "@/components/settings/RouterSettings";
 import { Button } from "@/components/ui/button";
 import { AppearanceSettings } from "@/components/settings/AppearanceSettings";
 import { StorageSettings } from "@/components/settings/StorageSettings";
+import { MemorySettings } from "@/components/settings/MemorySettings";
 import { SecuritySettings } from "@/components/settings/SecuritySettings";
 import { ShortcutsSettings } from "@/components/settings/ShortcutsSettings";
 import { ObservabilitySettings } from "@/components/settings/ObservabilitySettings";
 import { TrainingSettings } from "@/components/settings/TrainingSettings";
 import { McpSettings } from "@/components/settings/McpSettings";
-import { Cpu, Cloud, Database, Server, Network, Palette, HardDrive, Shield, Keyboard, Activity, FlaskConical, Terminal, Plug } from "lucide-react";
+import { Cpu, Cloud, Database, Server, Network, Palette, HardDrive, Shield, Keyboard, Activity, FlaskConical, Terminal, Plug, Brain } from "lucide-react";
 
 
-type TabId = "appearance" | "storage" | "shortcuts" | "providers" | "vms" | "mongo" | "bento" | "mcp" | "router" | "security" | "observability" | "training" | "terminal";
+type TabId = "appearance" | "storage" | "memory" | "shortcuts" | "providers" | "vms" | "mongo" | "bento" | "mcp" | "router" | "security" | "observability" | "training" | "terminal";
 
 const tabs: { id: TabId; label: string; icon: React.ComponentType<{ size?: number; className?: string }> }[] = [
   { id: "appearance", label: "Appearance", icon: Palette },
   { id: "shortcuts", label: "Shortcuts & Commands", icon: Keyboard },
   { id: "storage", label: "Storage", icon: HardDrive },
+  { id: "memory", label: "Memory", icon: Brain },
   { id: "providers", label: "LLM Providers", icon: Cpu },
   { id: "vms", label: "Cloud VMs", icon: Cloud },
   { id: "mongo", label: "MongoDB", icon: Database },
@@ -114,6 +116,7 @@ export default function SettingsPage() {
           {activeTab === "appearance" && <AppearanceSettings />}
           {activeTab === "shortcuts" && <ShortcutsSettings />}
           {activeTab === "storage" && <StorageSettings />}
+          {activeTab === "memory" && <MemorySettings />}
           {activeTab === "providers" && <ProvidersSettings />}
           {activeTab === "vms" && <VmsSettings />}
           {activeTab === "mongo" && <MongoSettings />}

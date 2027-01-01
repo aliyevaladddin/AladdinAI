@@ -37,7 +37,9 @@ hand: a missing one looks exactly like a working search that returns weak hits.
 from __future__ import annotations
 
 from datetime import datetime, timezone
+import inspect
 import logging
+import os
 from typing import Any
 
 import certifi
@@ -50,6 +52,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.llm_provider import LLMProvider
 from app.models.mongo_connection import MongoConnection
 from app.models.system_settings import SystemSettings
+from app.services.xxh3_model import (
+    hash_embedding as _xxh3_embedding_hash,
+    hash_text as _xxh3_text_hash,
+)
 
 log = logging.getLogger(__name__)
 
@@ -184,6 +190,20 @@ async def ensure_vector_indexes(
             if collection not in existing_collections:
                 await mdb.create_collection(collection)
                 entry["collection_created"] = True
+
+            # B-tree index for the L1 exact-match cascade (fact_xxh3).
+            try:
+                idx_res = mdb[collection].create_index(
+                    [("fact_xxh3", 1)], name="fact_xxh3_btree"
+                )
+                if inspect.isawaitable(idx_res):
+                    await idx_res
+                entry["fact_xxh3_btree"] = "ready"
+            except Exception as ie:  # noqa: BLE001
+                entry["fact_xxh3_btree"] = f"error: {str(ie)[:120]}"
+                log.warning(
+                    "fact_xxh3_btree creation failed on %s: %s", collection, ie
+                )
 
             names = [
                 idx.get("name")
@@ -358,7 +378,12 @@ async def embed(
     # OpenAI dimension control to match our 2048 requirement.
     # Only the text-embedding-3-* family supports the `dimensions` param;
     # older models (e.g. text-embedding-ada-002) reject it with HTTP 400.
-    if provider.type == "openai" and "text-embedding-3" in (model or ""):
+    # OpenAI text-embedding-3-* and DashScope/Qwen text-embedding-v* both accept
+    # `dimensions`; without it Qwen returns 1024 dims, padded with zeros.
+    _embed_model = model or ""
+    if provider.type == "openai" and (
+        "text-embedding-3" in _embed_model or "text-embedding-v" in _embed_model
+    ):
         payload["dimensions"] = EMBED_DIM
 
     # Try each model in the chain until one succeeds
@@ -412,6 +437,108 @@ async def embed(
 
 
 # ─────────────────────────────────────────────────────────────────────────────
+# L1 exact-match cascade (xxh3)
+# ─────────────────────────────────────────────────────────────────────────────
+
+def _env_embeddings_disabled() -> bool:
+    raw = os.getenv("MEMORY_EMBEDDINGS_ENABLED")
+    if raw is None:
+        return False
+    return raw.strip().lower() in ("0", "false", "no", "off", "disabled")
+
+
+async def embeddings_enabled(db: AsyncSession, user_id: int) -> bool:
+    """Feature toggle: False skips embedding calls and vector search.
+
+    Per-user setting `system_settings.embeddings_enabled` wins unless the env
+    var `MEMORY_EMBEDDINGS_ENABLED=false` disables embeddings globally. Any DB
+    error keeps the default (enabled) for compatibility.
+    """
+    if _env_embeddings_disabled():
+        return False
+    try:
+        result = await db.execute(
+            select(SystemSettings).where(SystemSettings.user_id == user_id)
+        )
+        settings = result.scalar_one_or_none()
+        if inspect.isawaitable(settings):
+            settings = await settings
+        if settings is not None and getattr(settings, "embeddings_enabled", True) is False:
+            return False
+    except Exception:  # noqa: BLE001
+        log.debug("embeddings_enabled lookup failed; assuming enabled", exc_info=True)
+    return True
+
+
+def _attach_xxh3(doc: dict[str, Any], text: str, vector: list[float] | None) -> None:
+    """Add fact_xxh3 (text) and emb_xxh3 (2048-d vector) when the C core is built.
+
+    Hashes are stored as signed int64 (BSON has no unsigned 64-bit type). If the
+    C binding is missing or fails, the document is stored without the L1 fields
+    rather than failing the write.
+    """
+    try:
+        fact_hash = _xxh3_text_hash(text)
+    except Exception:  # noqa: BLE001
+        fact_hash = None
+    if fact_hash is not None:
+        doc["fact_xxh3"] = int(fact_hash)
+    if not vector:
+        return
+    try:
+        emb_hash = _xxh3_embedding_hash(vector)
+    except Exception:  # noqa: BLE001
+        emb_hash = None
+    if emb_hash is not None:
+        doc["emb_xxh3"] = int(emb_hash)
+
+
+async def _find_one_dict(coll, filter_: dict[str, Any], projection: dict[str, int] | None = None) -> dict[str, Any] | None:
+    try:
+        res = coll.find_one(filter_, projection=projection) if projection is not None else coll.find_one(filter_)
+        if inspect.isawaitable(res):
+            res = await res
+    except Exception:  # noqa: BLE001
+        return None
+    return res if isinstance(res, dict) else None
+
+
+async def _exact_fact_lookup(
+    coll, filter_: dict[str, Any], visibility: str, limit: int
+) -> list[dict[str, Any]]:
+    """B-tree lookup by fact_xxh3 — skips embedding and $vectorSearch on exact hits."""
+    doc = await _find_one_dict(coll, filter_, projection={"embedding": 0})
+    if not doc or "fact" not in doc:
+        return []
+    return [{
+        "id": str(doc.get("_id")),
+        "fact": doc.get("fact", ""),
+        "tags": doc.get("tags", []),
+        "agent_id": doc.get("agent_id"),
+        "visibility": visibility,
+        "score": 1.0,
+        "created_at": doc.get("created_at"),
+    }][:limit]
+
+
+async def _exact_document_lookup(
+    coll, filter_: dict[str, Any], limit: int
+) -> list[dict[str, Any]]:
+    doc = await _find_one_dict(coll, filter_, projection={"embedding": 0})
+    if not doc or "text" not in doc:
+        return []
+    return [{
+        "id": str(doc.get("_id")),
+        "filename": doc.get("filename", ""),
+        "text": doc.get("text", ""),
+        "part": doc.get("part"),
+        "total_parts": doc.get("total_parts"),
+        "created_at": doc.get("created_at"),
+        "score": 1.0,
+    }][:limit]
+
+
+# ─────────────────────────────────────────────────────────────────────────────
 # Memory CRUD
 # ─────────────────────────────────────────────────────────────────────────────
 
@@ -425,24 +552,34 @@ async def store_memory(
     visibility: str = "private",
     tags: list[str] | None = None,
     session_id: int | None = None,
+    l1_text: str | None = None,
 ) -> dict[str, Any]:
-    """Insert a fact into private (agent-scoped) or shared collection."""
+    """Insert a fact into private (agent-scoped) or shared collection.
+
+    l1_text overrides the text used for the exact-match `fact_xxh3` key
+    (defaults to `fact`). tiny_chat uses the question so an exact question
+    finds the taught answer even when embeddings are disabled.
+    """
     if visibility not in ("private", "shared"):
         raise MemoryError(f"Invalid visibility: {visibility}")
     if visibility == "private" and agent_id is None:
         raise MemoryError("Private memories require an agent_id")
 
-    vector = await embed(db, user_id, fact, input_type="passage")
+    vector = None
+    if await embeddings_enabled(db, user_id):
+        vector = await embed(db, user_id, fact, input_type="passage")
     mdb = await get_mongo_db(db, user_id)
 
     doc: dict[str, Any] = {
         "user_id": user_id,
         "fact": fact,
-        "embedding": vector,
         "tags": tags or [],
         "session_id": session_id,
         "created_at": datetime.now(timezone.utc),
     }
+    if vector is not None:
+        doc["embedding"] = vector
+    _attach_xxh3(doc, l1_text if l1_text is not None else fact, vector)
     if visibility == "private":
         doc["agent_id"] = agent_id
         coll = mdb[PRIVATE_COLLECTION]
@@ -467,31 +604,234 @@ async def search_memory(
     if scope not in ("private", "shared", "both"):
         raise MemoryError(f"Invalid scope: {scope}")
 
-    vector = await embed(db, user_id, query)
     mdb = await get_mongo_db(db, user_id)
+
+    # L1: exact fact match by fact_xxh3 (B-tree) avoids embedding + $vectorSearch.
+    fact_hash = _xxh3_text_hash(query)
+    if fact_hash is not None:
+        exact: list[dict[str, Any]] = []
+        if scope in ("private", "both") and agent_id is not None:
+            exact.extend(await _exact_fact_lookup(
+                mdb[PRIVATE_COLLECTION],
+                {"user_id": user_id, "agent_id": agent_id, "fact_xxh3": fact_hash},
+                "private", limit,
+            ))
+        if scope in ("shared", "both"):
+            exact.extend(await _exact_fact_lookup(
+                mdb[SHARED_COLLECTION],
+                {"user_id": user_id, "fact_xxh3": fact_hash},
+                "shared", limit,
+            ))
+        if exact:
+            return exact[:limit]
+
+    use_embeddings = await embeddings_enabled(db, user_id)
+    vector = await embed(db, user_id, query) if use_embeddings else None
 
     results: list[dict[str, Any]] = []
 
     if scope in ("private", "both") and agent_id is not None:
-        results.extend(await _vector_search(
-            mdb[PRIVATE_COLLECTION],
-            vector=vector,
-            limit=limit,
-            filter_={"user_id": user_id, "agent_id": agent_id},
-            visibility="private",
-        ))
+        if use_embeddings:
+            results.extend(await _vector_search(
+                mdb[PRIVATE_COLLECTION],
+                vector=vector,
+                limit=limit,
+                filter_={"user_id": user_id, "agent_id": agent_id},
+                visibility="private",
+            ))
+        else:
+            results.extend(await _recent_facts(
+                mdb[PRIVATE_COLLECTION],
+                filter_={"user_id": user_id, "agent_id": agent_id},
+                visibility="private",
+                limit=limit,
+            ))
 
     if scope in ("shared", "both"):
-        results.extend(await _vector_search(
-            mdb[SHARED_COLLECTION],
-            vector=vector,
-            limit=limit,
-            filter_={"user_id": user_id},
-            visibility="shared",
-        ))
+        if use_embeddings:
+            results.extend(await _vector_search(
+                mdb[SHARED_COLLECTION],
+                vector=vector,
+                limit=limit,
+                filter_={"user_id": user_id},
+                visibility="shared",
+            ))
+        else:
+            results.extend(await _recent_facts(
+                mdb[SHARED_COLLECTION],
+                filter_={"user_id": user_id},
+                visibility="shared",
+                limit=limit,
+            ))
 
     results.sort(key=lambda r: r["score"], reverse=True)
     return results[:limit]
+
+
+# [RCF:PROTECTED]
+async def search_memory_semantic(
+    db: AsyncSession,
+    *,
+    user_id: int,
+    agent_id: int | None,
+    query: str,
+    scope: str = "both",
+    limit: int = 3,
+    min_score: float = 0.25,
+    max_docs: int = 1000,
+) -> list[dict[str, Any]]:
+    """Surprisal-weighted cosine search over fact text features.
+
+    Uses the RCF correlation formula with word + neighbour-pair features.
+    No embeddings and no provider call.
+    """
+    from app.services.local_search import rank_semantic
+
+    mdb = await get_mongo_db(db, user_id)
+    candidates: dict[str, dict[str, Any]] = {}
+
+    async def _collect(coll, filter_: dict[str, Any], visibility: str) -> None:
+        try:
+            cursor = (
+                coll.find(filter_, projection={"fact": 1, "tags": 1, "agent_id": 1, "created_at": 1})
+                .sort("created_at", -1)
+                .limit(max_docs)
+            )
+            async for doc in cursor:
+                candidates[str(doc["_id"])] = {
+                    "id": str(doc["_id"]),
+                    "fact": doc.get("fact", ""),
+                    "tags": doc.get("tags", []),
+                    "agent_id": doc.get("agent_id"),
+                    "visibility": visibility,
+                    "created_at": doc.get("created_at"),
+                }
+        except Exception:  # noqa: BLE001
+            log.exception("Semantic memory search query failed")
+
+    if scope in ("private", "both") and agent_id is not None:
+        await _collect(
+            mdb[PRIVATE_COLLECTION],
+            {"user_id": user_id, "agent_id": agent_id},
+            "private",
+        )
+    if scope in ("shared", "both"):
+        await _collect(mdb[SHARED_COLLECTION], {"user_id": user_id}, "shared")
+
+    if not candidates:
+        return []
+    ranked = rank_semantic(
+        query,
+        [(cid, d["fact"]) for cid, d in candidates.items()],
+        min_score=min_score,
+        limit=limit,
+    )
+    out: list[dict[str, Any]] = []
+    for cid, score in ranked:
+        item = dict(candidates[cid])
+        item["score"] = float(score)
+        out.append(item)
+    return out
+
+
+# [RCF:PROTECTED]
+async def search_memory_lexical(
+    db: AsyncSession,
+    *,
+    user_id: int,
+    agent_id: int | None,
+    query: str,
+    scope: str = "both",
+    limit: int = 3,
+    min_score: float = 0.5,
+    max_docs: int = 1000,
+) -> list[dict[str, Any]]:
+    """Word-overlap search over stored facts (no embeddings, no provider call).
+
+    Used by tiny_chat when embeddings are disabled: ranks facts by how many
+    query words they contain, so existing Atlas knowledge can answer questions
+    that reword a fact without needing an embedding model.
+    """
+    from app.services.local_search import rank_texts
+
+    mdb = await get_mongo_db(db, user_id)
+    candidates: dict[str, dict[str, Any]] = {}
+
+    async def _collect(coll, filter_: dict[str, Any], visibility: str) -> None:
+        try:
+            cursor = (
+                coll.find(filter_, projection={"fact": 1, "tags": 1, "agent_id": 1, "created_at": 1})
+                .sort("created_at", -1)
+                .limit(max_docs)
+            )
+            async for doc in cursor:
+                candidates[str(doc["_id"])] = {
+                    "id": str(doc["_id"]),
+                    "fact": doc.get("fact", ""),
+                    "tags": doc.get("tags", []),
+                    "agent_id": doc.get("agent_id"),
+                    "visibility": visibility,
+                    "created_at": doc.get("created_at"),
+                }
+        except Exception:  # noqa: BLE001
+            log.exception("Lexical memory search query failed")
+
+    if scope in ("private", "both") and agent_id is not None:
+        await _collect(
+            mdb[PRIVATE_COLLECTION],
+            {"user_id": user_id, "agent_id": agent_id},
+            "private",
+        )
+    if scope in ("shared", "both"):
+        await _collect(mdb[SHARED_COLLECTION], {"user_id": user_id}, "shared")
+
+    if not candidates:
+        return []
+    ranked = rank_texts(
+        query,
+        [(cid, d["fact"]) for cid, d in candidates.items()],
+        min_score=min_score,
+        limit=limit,
+    )
+    out: list[dict[str, Any]] = []
+    for cid, score in ranked:
+        item = dict(candidates[cid])
+        item["score"] = float(score)
+        out.append(item)
+    return out
+
+
+async def _recent_facts(
+    coll,
+    *,
+    filter_: dict[str, Any],
+    visibility: str,
+    limit: int,
+    score: float = 0.5,
+) -> list[dict[str, Any]]:
+    """Fallback when embeddings are disabled: newest facts, no provider call."""
+    out: list[dict[str, Any]] = []
+    try:
+        cursor = (
+            coll.find(filter_, projection={"embedding": 0})
+            .sort("created_at", -1)
+            .limit(limit)
+        )
+        async for doc in cursor:
+            out.append({
+                "id": str(doc["_id"]),
+                "fact": doc.get("fact", ""),
+                "tags": doc.get("tags", []),
+                "agent_id": doc.get("agent_id"),
+                "visibility": visibility,
+                "score": score,
+                # Not a semantic match: newest facts only (embeddings disabled).
+                "fallback": True,
+                "created_at": doc.get("created_at"),
+            })
+    except Exception as fe:
+        log.exception("Recent facts query failed: %s", fe)
+    return out
 
 
 # [RCF:PROTECTED]
@@ -542,20 +882,9 @@ async def _vector_search(
             "Vector search aggregation failed, falling back to recent facts query: %s",
             e,
         )
-        try:
-            cursor = coll.find(filter_).sort("created_at", -1).limit(limit)
-            async for doc in cursor:
-                out.append({
-                    "id": str(doc["_id"]),
-                    "fact": doc.get("fact", ""),
-                    "tags": doc.get("tags", []),
-                    "agent_id": doc.get("agent_id"),
-                    "visibility": visibility,
-                    "score": 0.5,  # Default score for fallback matches
-                    "created_at": doc.get("created_at"),
-                })
-        except Exception as fe:
-            log.exception("Fallback query also failed: %s", fe)
+        out.extend(await _recent_facts(
+            coll, filter_=filter_, visibility=visibility, limit=limit
+        ))
     return out
 
 
@@ -701,15 +1030,23 @@ async def build_shared_context_block(
         return ""
 
     try:
-        vector = await embed(db, user_id, query)
         mdb = await get_mongo_db(db, user_id)
-        results = await _vector_search(
-            mdb[SHARED_COLLECTION],
-            vector=vector,
-            limit=limit + LEGACY_HEADROOM,
-            filter_={"user_id": user_id},
-            visibility="shared",
-        )
+        if await embeddings_enabled(db, user_id):
+            vector = await embed(db, user_id, query)
+            results = await _vector_search(
+                mdb[SHARED_COLLECTION],
+                vector=vector,
+                limit=limit + LEGACY_HEADROOM,
+                filter_={"user_id": user_id},
+                visibility="shared",
+            )
+        else:
+            results = await _recent_facts(
+                mdb[SHARED_COLLECTION],
+                filter_={"user_id": user_id},
+                visibility="shared",
+                limit=limit + LEGACY_HEADROOM,
+            )
     except Exception:  # noqa: BLE001
         return ""
 
@@ -812,18 +1149,23 @@ async def store_document_chunk(
     Kept out of `store_memory` on purpose: these are not facts, they are not
     visible to `list_memories`, and they are never injected into a system prompt.
     """
-    vector = await embed(db, user_id, text, input_type="passage")
+    vector = None
+    if await embeddings_enabled(db, user_id):
+        vector = await embed(db, user_id, text, input_type="passage")
     mdb = await get_mongo_db(db, user_id)
 
-    result = await mdb[DOCUMENT_COLLECTION].insert_one({
+    doc: dict[str, Any] = {
         "user_id": user_id,
         "filename": filename,
         "text": text,
-        "embedding": vector,
         "part": part,
         "total_parts": total_parts,
         "created_at": datetime.now(timezone.utc),
-    })
+    }
+    if vector is not None:
+        doc["embedding"] = vector
+    _attach_xxh3(doc, text, vector)
+    result = await mdb[DOCUMENT_COLLECTION].insert_one(doc)
     return {"id": str(result.inserted_id), "filename": filename, "part": part}
 
 
@@ -842,12 +1184,47 @@ async def search_documents(
     conversation calls for it, instead of every document riding along in every
     prompt.
     """
-    vector = await embed(db, user_id, query)
     mdb = await get_mongo_db(db, user_id)
 
     filter_: dict[str, Any] = {"user_id": user_id}
     if filename:
         filter_["filename"] = filename
+
+    # L1: exact chunk text match avoids embedding + $vectorSearch.
+    text_hash = _xxh3_text_hash(query)
+    if text_hash is not None:
+        exact = await _exact_document_lookup(
+            mdb[DOCUMENT_COLLECTION],
+            {**filter_, "fact_xxh3": text_hash},
+            limit,
+        )
+        if exact:
+            return exact[:limit]
+
+    if not await embeddings_enabled(db, user_id):
+        out: list[dict[str, Any]] = []
+        try:
+            cursor = (
+                mdb[DOCUMENT_COLLECTION]
+                .find(filter_, projection={"embedding": 0})
+                .sort("created_at", -1)
+                .limit(limit)
+            )
+            async for doc in cursor:
+                out.append({
+                    "id": str(doc["_id"]),
+                    "filename": doc.get("filename", ""),
+                    "text": doc.get("text", ""),
+                    "part": doc.get("part"),
+                    "total_parts": doc.get("total_parts"),
+                    "created_at": doc.get("created_at"),
+                    "score": 0.5,
+                })
+        except Exception as fe:
+            log.exception("Recent documents query failed: %s", fe)
+        return out
+
+    vector = await embed(db, user_id, query)
 
     pipeline = [
         {

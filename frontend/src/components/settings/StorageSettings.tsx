@@ -25,6 +25,8 @@ interface SystemSettings {
   id: number | null; // null → no persisted row yet, defaults are shown
   user_id: number;
   media_storage_backend: StorageBackend;
+  embedding_provider_id?: number | null;
+  embeddings_enabled?: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -97,6 +99,8 @@ function CardSkeleton() {
 export function StorageSettings() {
   const [selected, setSelected] = useState<StorageBackend | null>(null);
   const [persisted, setPersisted] = useState<StorageBackend | null>(null);
+  const [embeddingProviderId, setEmbeddingProviderId] = useState<number | null>(null);
+  const [embeddingsEnabled, setEmbeddingsEnabled] = useState(true);
   const [hasRow, setHasRow] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -120,6 +124,8 @@ export function StorageSettings() {
         if (cancelled) return;
         setSelected(data.media_storage_backend);
         setPersisted(data.media_storage_backend);
+        setEmbeddingProviderId(data.embedding_provider_id ?? null);
+        setEmbeddingsEnabled(data.embeddings_enabled ?? true);
         setHasRow(data.id !== null);
         setLoadError(null);
       })
@@ -156,9 +162,13 @@ export function StorageSettings() {
       try {
         const data = await api.put<SystemSettings>("/settings", {
           media_storage_backend: next,
+          embedding_provider_id: embeddingProviderId,
+          embeddings_enabled: embeddingsEnabled,
         });
         setSelected(data.media_storage_backend);
         setPersisted(data.media_storage_backend);
+        setEmbeddingProviderId(data.embedding_provider_id ?? null);
+        setEmbeddingsEnabled(data.embeddings_enabled ?? true);
         setHasRow(data.id !== null);
         toast.success(
           next === "mongodb"
@@ -175,7 +185,7 @@ export function StorageSettings() {
         setSavingTo(null);
       }
     },
-    [persisted, savingTo, selected],
+    [persisted, savingTo, selected, embeddingProviderId, embeddingsEnabled],
   );
 
   // Roving keyboard navigation for the radio group.

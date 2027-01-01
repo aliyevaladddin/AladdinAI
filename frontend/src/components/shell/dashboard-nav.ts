@@ -12,6 +12,7 @@ import {
   ShoppingCart,
   FolderClosed,
   FileEdit,
+  Brain,
 } from "lucide-react";
 import type { ActivityItem } from "./ActivityBar";
 
@@ -33,6 +34,7 @@ export const DASHBOARD_PRIMARY: ActivityItem[] = [
   { href: "/dashboard/deals",       title: "Deals",        icon: Briefcase },
   { href: "/dashboard/orders",      title: "Orders",       icon: ShoppingCart },
   { href: "/dashboard/chat",        title: "Playground",   icon: Sparkles },
+  { href: "/dashboard/model-chat",  title: "Model Chat",   icon: Brain },
 ];
 
 export const DASHBOARD_FOOTER: ActivityItem[] = [
