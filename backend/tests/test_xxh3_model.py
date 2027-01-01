@@ -6,8 +6,6 @@ import ctypes
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-import pytest
-
 from app.services import xxh3_model as m
 
 
