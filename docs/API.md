@@ -5801,6 +5801,30 @@ UserResponse that /api/auth/me serves instead of inventing a field.
 | --- | --- |
 | OAuth2PasswordBearer | |
 
+### /api/xxh3-chat/message
+
+#### POST
+##### Summary:
+
+Send Message
+
+##### Description:
+
+Teach a Q&A pair or answer a question with the local xxh3 model.
+
+##### Responses
+
+| Code | Description |
+| ---- | ----------- |
+| 200 | Successful Response |
+| 422 | Validation Error |
+
+##### Security
+
+| Security Schema | Scopes |
+| --- | --- |
+| OAuth2PasswordBearer | |
+
 ### /
 
 #### GET
@@ -5966,19 +5990,19 @@ commercial boundary (e.g. whether to surface forge UI). Public, non-secret.
 
 | Name | Type | Description | Required |
 | ---- | ---- | ----------- | -------- |
-| file | string |  | Yes |
+| file | binary |  | Yes |
 
 #### Body_upload_attachment_api_chat_upload_post
 
 | Name | Type | Description | Required |
 | ---- | ---- | ----------- | -------- |
-| file | string |  | Yes |
+| file | binary |  | Yes |
 
 #### Body_upload_file_api_spaces__space_id__files_upload_post
 
 | Name | Type | Description | Required |
 | ---- | ---- | ----------- | -------- |
-| file | string |  | Yes |
+| file | binary |  | Yes |
 | folder_id |  |  | No |
 | comment |  |  | No |
 
@@ -5986,7 +6010,7 @@ commercial boundary (e.g. whether to surface forge UI). Public, non-secret.
 
 | Name | Type | Description | Required |
 | ---- | ---- | ----------- | -------- |
-| file | string |  | Yes |
+| file | binary |  | Yes |
 | comment |  |  | No |
 
 #### CatalogEntry
@@ -6466,6 +6490,21 @@ Add a member by user id (preferred) or email lookup.
 | visibility | string |  | No |
 | tags |  |  | No |
 
+#### MessageIn
+
+| Name | Type | Description | Required |
+| ---- | ---- | ----------- | -------- |
+| message | string |  | Yes |
+
+#### MessageOut
+
+| Name | Type | Description | Required |
+| ---- | ---- | ----------- | -------- |
+| reply | string |  | Yes |
+| source | string |  | Yes |
+| score | number |  | Yes |
+| taught | boolean |  | No |
+
 #### MessagingChannelCreate
 
 | Name | Type | Description | Required |
@@ -6900,6 +6939,7 @@ ttyd adapter ignores it.
 | user_id | integer |  | Yes |
 | media_storage_backend | string |  | Yes |
 | embedding_provider_id |  |  | No |
+| embeddings_enabled | boolean |  | No |
 | created_at | dateTime |  | Yes |
 | updated_at | dateTime |  | Yes |
 
@@ -6909,6 +6949,7 @@ ttyd adapter ignores it.
 | ---- | ---- | ----------- | -------- |
 | media_storage_backend | string |  | Yes |
 | embedding_provider_id |  |  | No |
+| embeddings_enabled | boolean |  | No |
 
 #### TableSchema
 
