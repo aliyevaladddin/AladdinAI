@@ -102,6 +102,11 @@ All notable changes to AladdinAI will be documented in this file. This changelog
 - Bump es-toolkit from 1.52.0 to 1.54.0 in /cli (#1355) ([83237bb](https://github.com/aliyevaladddin/AladdinAI/commit/83237bbde43ab2f41dba7a543487db732087ebed))
 
 
+### Features
+
+- Local xxh3 model memory search and model chat (#1372) ([0392d84](https://github.com/aliyevaladddin/AladdinAI/commit/0392d84f0ba4a1a07281fc2732bf38838d293b7f))
+
+
 ### Maintenance
 
 - Bump eslint from 10.14.0 to 10.15.0 in /frontend (#1256) ([f7eb460](https://github.com/aliyevaladddin/AladdinAI/commit/f7eb460cf38bfd6fe07a52ed4d9aded4ed6aed3d))
@@ -123,6 +128,8 @@ All notable changes to AladdinAI will be documented in this file. This changelog
 - Update changelog [skip ci] (#1349) ([8a868fe](https://github.com/aliyevaladddin/AladdinAI/commit/8a868feb413018f6be4d7cd202984aa2714abc6c))
 
 - Update changelog [skip ci] (#1354) ([a9ae37d](https://github.com/aliyevaladddin/AladdinAI/commit/a9ae37d06af08f0bb3f1e73f1f5739d14baa8b36))
+
+- Update changelog [skip ci] (#1356) ([41613e2](https://github.com/aliyevaladddin/AladdinAI/commit/41613e26a52fc68253433f5ebf99713724e3c44c))
 
 ## [v2.3.2] - 2026-11-19
 
