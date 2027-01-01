@@ -147,3 +147,13 @@ wrt-edit
 wrt-validate
 wrt*.o
 backend/native/wrt/samples/*
+#  xxh3_model
+libxxh3_model.so
+xxh3_model_builder
+test_xxh3_model
+test_model.bin
+test_dict.txt
+test_corpus.txt
+model.bin
+dist/
+*.o

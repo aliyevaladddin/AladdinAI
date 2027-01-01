@@ -1,5 +1,6 @@
 # NOTICE: This file is protected under RCF-PL
 # [RCF:PROTECTED]
+import asyncio
 import json
 import logging
 from pathlib import Path
@@ -20,7 +21,7 @@ from app.routers import (
     notifications, native_tools, providers, reports as reports_router, router_config, search,
     settings, sql, ssh_exec,
     terminal_approval, terminal_providers, terminal_ws, traces, triggers as triggers_router, user, vms, webhooks,
-    websearch, workspace, wrt_api,
+    websearch, workspace, wrt_api, xxh3_chat,
 )
 from app.services import triggers as triggers_service
 from app.services import telegram_poller
@@ -45,12 +46,47 @@ except Exception:
     VERSION = "2.1.5"  # Fallback
 
 
+async def _ensure_mongo_indexes() -> None:
+    """Provision per-user Mongo indexes (incl. fact_xxh3_btree) on startup.
+
+    Runs in the background so an unreachable Atlas cluster never delays boot.
+    """
+    try:
+        from sqlalchemy import select
+
+        from app.database import async_session
+        from app.models.mongo_connection import MongoConnection
+        from app.services.memory import ensure_vector_indexes
+
+        async with async_session() as db:
+            result = await db.execute(
+                select(MongoConnection).where(MongoConnection.status == "connected")
+            )
+            for conn in result.scalars().all():
+                try:
+                    out = await ensure_vector_indexes(db, conn.user_id)
+                    log.info(
+                        "MongoDB indexes ensured for user %s: %s",
+                        conn.user_id,
+                        {coll: entry.get("fact_xxh3_btree") for coll, entry in out.items()},
+                    )
+                except Exception as exc:  # noqa: BLE001
+                    log.warning(
+                        "MongoDB index provisioning failed for user %s: %s",
+                        conn.user_id,
+                        exc,
+                    )
+    except Exception:  # noqa: BLE001
+        log.debug("MongoDB startup index check skipped", exc_info=True)
+
+
 # [RCF:PROTECTED]
 @asynccontextmanager
 # [RCF:PROTECTED]
 async def lifespan(app: FastAPI):
     """Manages startup and shutdown of background services."""
     log.info("AladdinAI starting up (v%s)", VERSION)
+    asyncio.create_task(_ensure_mongo_indexes())
     try:
         from app.services.terminal_transport.key_files import sweep_stale_keys
 
@@ -176,6 +212,7 @@ app.include_router(forging.router, prefix="/api")
 app.include_router(websearch.router, prefix="/api")
 app.include_router(wrt_api.router, prefix="/api")
 app.include_router(user.router, prefix="/api")
+app.include_router(xxh3_chat.router, prefix="/api")
 
 # [RCF:PROTECTED]
 @app.get("/")

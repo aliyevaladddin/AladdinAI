@@ -114,6 +114,11 @@ alembic upgrade head || {
 }
 echo "=== Migrations completed successfully ==="
 
+# --- xxh3 model (build on first start if absent) -----------------------------
+if [ -x /app/scripts/ensure_xxh3_model.sh ]; then
+  /app/scripts/ensure_xxh3_model.sh || echo "WARN: xxh3_model build failed; continuing without it"
+fi
+
 # --- App ---------------------------------------------------------------------
 echo "=== Starting Uvicorn ==="
 exec uvicorn app.main:app --host 0.0.0.0 --port "${PORT:-8000}"

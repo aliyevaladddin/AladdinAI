@@ -1,7 +1,7 @@
 # NOTICE: This file is protected under RCF-PL
 from datetime import datetime, timezone
 
-from sqlalchemy import ForeignKey, Integer, String
+from sqlalchemy import Boolean, ForeignKey, Integer, String, true
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database import Base
@@ -17,5 +17,8 @@ class SystemSettings(Base):
     embedding_provider_id: Mapped[int | None] = mapped_column(
         Integer, ForeignKey("llm_providers.id", ondelete="SET NULL"), nullable=True
     )  # explicit embedding provider selection (None => auto by priority)
+    embeddings_enabled: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=True, server_default=true()
+    )  # feature toggle: False = L1/xxh3 memory without provider embeddings
     created_at: Mapped[datetime] = mapped_column(default=lambda: datetime.now(timezone.utc))
     updated_at: Mapped[datetime] = mapped_column(default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))

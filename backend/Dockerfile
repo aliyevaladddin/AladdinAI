@@ -25,6 +25,7 @@ RUN playwright install --with-deps chromium
 COPY . .
 
 RUN make -C /app/native all || true
+RUN make -C /app/native model || true
 
 RUN chmod +x /app/scripts/render_init.sh
 

@@ -22,6 +22,7 @@ router = APIRouter(prefix="/settings", tags=["settings"])
 class SystemSettingsSchema(BaseModel):
     media_storage_backend: str  # "local" or "mongodb"
     embedding_provider_id: int | None = None
+    embeddings_enabled: bool = True
 
 
 # [RCF:PROTECTED]
@@ -30,6 +31,7 @@ class SystemSettingsResponse(BaseModel):
     user_id: int
     media_storage_backend: str
     embedding_provider_id: int | None = None
+    embeddings_enabled: bool = True
     created_at: datetime
     updated_at: datetime
 
@@ -62,6 +64,7 @@ async def get_settings(
             user_id=user.id,
             media_storage_backend=DEFAULT_BACKEND,
             embedding_provider_id=None,
+            embeddings_enabled=True,
             created_at=now,
             updated_at=now,
         )
@@ -71,6 +74,7 @@ async def get_settings(
         user_id=settings.user_id,
         media_storage_backend=settings.media_storage_backend,
         embedding_provider_id=settings.embedding_provider_id,
+        embeddings_enabled=bool(getattr(settings, "embeddings_enabled", True)),
         created_at=settings.created_at,
         updated_at=settings.updated_at,
     )
@@ -113,6 +117,7 @@ async def update_settings(
     if settings:
         settings.media_storage_backend = data.media_storage_backend
         settings.embedding_provider_id = data.embedding_provider_id
+        settings.embeddings_enabled = data.embeddings_enabled
         settings.updated_at = datetime.now(timezone.utc)
         await db.commit()
         await db.refresh(settings)
@@ -124,6 +129,7 @@ async def update_settings(
             user_id=user.id,
             media_storage_backend=data.media_storage_backend,
             embedding_provider_id=data.embedding_provider_id,
+            embeddings_enabled=data.embeddings_enabled,
             created_at=datetime.now(timezone.utc),
             updated_at=datetime.now(timezone.utc),
         )
@@ -139,6 +145,7 @@ async def update_settings(
             settings = result.scalars().one()
             settings.media_storage_backend = data.media_storage_backend
             settings.embedding_provider_id = data.embedding_provider_id
+            settings.embeddings_enabled = data.embeddings_enabled
             settings.updated_at = datetime.now(timezone.utc)
             await db.commit()
             await db.refresh(settings)
@@ -148,6 +155,7 @@ async def update_settings(
         user_id=settings.user_id,
         media_storage_backend=settings.media_storage_backend,
         embedding_provider_id=settings.embedding_provider_id,
+        embeddings_enabled=bool(getattr(settings, "embeddings_enabled", True)),
         created_at=settings.created_at,
         updated_at=settings.updated_at,
     )
