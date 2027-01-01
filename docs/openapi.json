@@ -11093,6 +11093,53 @@
         ]
       }
     },
+    "/api/xxh3-chat/message": {
+      "post": {
+        "tags": [
+          "xxh3-chat"
+        ],
+        "summary": "Send Message",
+        "description": "Teach a Q&A pair or answer a question with the local xxh3 model.",
+        "operationId": "send_message_api_xxh3_chat_message_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
     "/": {
       "get": {
         "summary": "Root",
@@ -11656,6 +11703,7 @@
         "properties": {
           "file": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "File"
           }
@@ -11670,6 +11718,7 @@
         "properties": {
           "file": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "File"
           }
@@ -11684,6 +11733,7 @@
         "properties": {
           "file": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "File"
           },
@@ -11720,6 +11770,7 @@
         "properties": {
           "file": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "File"
           },
@@ -13933,6 +13984,47 @@
         ],
         "title": "MemoryCreate"
       },
+      "MessageIn": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "title": "MessageIn"
+      },
+      "MessageOut": {
+        "properties": {
+          "reply": {
+            "type": "string",
+            "title": "Reply"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "score": {
+            "type": "number",
+            "title": "Score"
+          },
+          "taught": {
+            "type": "boolean",
+            "title": "Taught",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "reply",
+          "source",
+          "score"
+        ],
+        "title": "MessageOut"
+      },
       "MessagingChannelCreate": {
         "properties": {
           "type": {
@@ -15800,6 +15892,11 @@
             ],
             "title": "Embedding Provider Id"
           },
+          "embeddings_enabled": {
+            "type": "boolean",
+            "title": "Embeddings Enabled",
+            "default": true
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -15837,6 +15934,11 @@
               }
             ],
             "title": "Embedding Provider Id"
+          },
+          "embeddings_enabled": {
+            "type": "boolean",
+            "title": "Embeddings Enabled",
+            "default": true
           }
         },
         "type": "object",
