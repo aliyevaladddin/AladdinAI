@@ -101,6 +101,13 @@ All notable changes to AladdinAI will be documented in this file. This changelog
 
 - Bump es-toolkit from 1.52.0 to 1.54.0 in /cli (#1355) ([83237bb](https://github.com/aliyevaladddin/AladdinAI/commit/83237bbde43ab2f41dba7a543487db732087ebed))
 
+- Fix open Dependabot security alerts (#1375) ([2fb09c8](https://github.com/aliyevaladddin/AladdinAI/commit/2fb09c881fbce8a93ec76c5709ca51508da684fd))
+
+
+### Documentation
+
+- Update API documentation [skip ci] (#1374) ([794037a](https://github.com/aliyevaladddin/AladdinAI/commit/794037a8f49ed6b1f0c9c871bb01b93db92295e3))
+
 
 ### Features
 
@@ -130,6 +137,8 @@ All notable changes to AladdinAI will be documented in this file. This changelog
 - Update changelog [skip ci] (#1354) ([a9ae37d](https://github.com/aliyevaladddin/AladdinAI/commit/a9ae37d06af08f0bb3f1e73f1f5739d14baa8b36))
 
 - Update changelog [skip ci] (#1356) ([41613e2](https://github.com/aliyevaladddin/AladdinAI/commit/41613e26a52fc68253433f5ebf99713724e3c44c))
+
+- Update changelog [skip ci] (#1373) ([c699c0e](https://github.com/aliyevaladddin/AladdinAI/commit/c699c0e70440c37bfa00b65d1668a8922a027ecd))
 
 ## [v2.3.2] - 2026-11-19
 
