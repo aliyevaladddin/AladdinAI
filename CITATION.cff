@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this software or reference the protocol, please cite it as below."
+authors:
+  - family-names: "Aliyev"
+    given-names: "Aladdin"
+    orcid: "https://orcid.org/0009-0004-5230-2278"
+title: "AladdinAI: open-source BYOI (Bring Your Own Infrastructure) AI Agent platform. Connect your own VMs, NVIDIA NIM, OpenAI, Anthropic, Ollama — build and manage AI agents visually."
+version: 1.0.0
+doi: "https://doi.org/10.34740/kaggle/m/812409"
+date-released: 2026-08-13
+url: "https://github.com/aliyevaladddin/AladdinAI"
+project-url: "https://aladdinai.cc"
