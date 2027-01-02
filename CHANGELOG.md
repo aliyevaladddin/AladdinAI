@@ -140,6 +140,8 @@ All notable changes to AladdinAI will be documented in this file. This changelog
 
 - Update changelog [skip ci] (#1373) ([c699c0e](https://github.com/aliyevaladddin/AladdinAI/commit/c699c0e70440c37bfa00b65d1668a8922a027ecd))
 
+- Update changelog [skip ci] (#1376) ([1dd6686](https://github.com/aliyevaladddin/AladdinAI/commit/1dd668668466b5e95cb877d006d9e618b0f6e552))
+
 ## [v2.3.2] - 2026-11-19
 
 ### Bug Fixes
