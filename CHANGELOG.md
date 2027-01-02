@@ -103,6 +103,8 @@ All notable changes to AladdinAI will be documented in this file. This changelog
 
 - Fix open Dependabot security alerts (#1375) ([2fb09c8](https://github.com/aliyevaladddin/AladdinAI/commit/2fb09c881fbce8a93ec76c5709ca51508da684fd))
 
+- Bump the security-patches group across 1 directory with 5 updates (#1364) ([6515d2d](https://github.com/aliyevaladddin/AladdinAI/commit/6515d2dca691b7e7ae7a615219a7c58dd99b6889))
+
 
 ### Documentation
 
@@ -141,6 +143,8 @@ All notable changes to AladdinAI will be documented in this file. This changelog
 - Update changelog [skip ci] (#1373) ([c699c0e](https://github.com/aliyevaladddin/AladdinAI/commit/c699c0e70440c37bfa00b65d1668a8922a027ecd))
 
 - Update changelog [skip ci] (#1376) ([1dd6686](https://github.com/aliyevaladddin/AladdinAI/commit/1dd668668466b5e95cb877d006d9e618b0f6e552))
+
+- Update changelog [skip ci] (#1377) ([eea92ae](https://github.com/aliyevaladddin/AladdinAI/commit/eea92ae34e997ab97a93b6eb848d9b6ecec2048e))
 
 ## [v2.3.2] - 2026-11-19
 
